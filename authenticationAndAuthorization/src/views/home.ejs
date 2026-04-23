@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        table{
+            text-align: center;
+            width: 90%;
+        }
+        td,th{
+            border-bottom: 1px solid black;
+        }
+        td{
+            height: 50px;
+        }
+        .container{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+    
+    <h1 style="color: green;" id="msg">login success fully</h1>
+    <div id="main">
+
+ 
+    <div class="nav">
+        <h1><a href="/home">user</a></h1>
+        <h1><a href="/activity">activity</a></h1>
+    </div>
+    <div class="container">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>online</th>
+                    <!-- <th>password</th> -->
+                    <th>role</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+            </tbody>
+        </table>
+    </div>
+       </div>
+</body>
+<script>
+
+    async function getData(){
+        try {
+            const response=await fetch("http://localhost:8080/admin/getAllUser",{
+                credentials:"include"
+            })
+        
+            const user=await response.json();
+             if(!response.ok){
+                document.getElementById("main").style.display='none'
+                document.getElementById("msg").innerHTML=user
+                window.location.href='/login'
+            }
+            console.log(user);
+            
+            console.log("----------------done-----------------------");
+
+            const tbody=document.getElementById("tableBody")
+            user.forEach(u=>{
+                let row=document.createElement("tr");
+                row.innerHTML=`
+                      <td>${u.userId}</td>
+                      <td>${u.userName}</td>
+                      <td>${u.userEmail}</td>
+                      <td>${u.isOnline?'online':'offline'}</td>
+                      <td>${u.userRole}</td>
+
+                `
+                tbody.appendChild(row)
+            })
+
+            
+        } catch (error) {
+            throw new Error("can not found data");
+            
+        }
+    }
+    getData()
+</script>
+</html>

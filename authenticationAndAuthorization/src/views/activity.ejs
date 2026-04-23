@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        table{
+            text-align: center;
+            width: 90%;
+        }
+        td,th{
+            border-bottom: 1px solid black;
+        }
+        td{
+            height: 50px;
+    
+        }
+        .container{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+    </style>
+</head>
+<body>
+    <h1 style="color: green;" id="msg">login success fully</h1>
+    <div id="main">
+    <div class="nav">
+        <h1><a href="/home">user</a></h1>
+        <h1><a href="/activity">activity</a></h1>
+    </div>
+    <div class="container">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>UserId</th>
+                    <th>Login/logout </th>
+                    <th>time</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+            </tbody>
+        </table>
+    </div>
+    </div>
+</body>
+<script>
+     
+    async function getData(){
+        try {
+            const response=await fetch("http://localhost:8080/admin/getAllActivity",{
+               credentials:"include"
+            })
+            
+            const activity=await response.json();
+            if(!response.ok){
+                document.getElementById("main").style.display='none'
+                document.getElementById("msg").innerHTML=activity
+                 window.location.href='/login'
+            }
+            console.log("----------------done-----------------------");
+
+            const tbody=document.getElementById("tableBody")
+            activity.forEach(u=>{
+                let row=document.createElement("tr");
+                `${u.logOutTime==null? row.setAttribute('style','color:green'): row.setAttribute('style','color:red')}`
+                   
+              
+                row.innerHTML=`
+                      <td>${u.activityId}</td>
+                      <td>${u.userId}</td>
+                      <td '>${u.loginTime==null?'LOGOUT':'LOGIN'}</td>
+                      
+                      <td>${ u.loginTime==null?'logout:'+u.logOutTime:'login:'+u.loginTime}</td>
+                      
+
+                `
+                tbody.appendChild(row)
+            })
+
+            
+        } catch (error) {
+            throw new Error("can not found data");
+            
+        }
+    }
+    getData()
+</script>
+</html>

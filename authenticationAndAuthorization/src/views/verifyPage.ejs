@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>varificationn page</title>
+</head>
+<body>
+    <p id="msg">
+    </p>
+    <div id="div">
+
+        <h1>hello user this is your reset password link</h1>
+        <h2>click here to reset password</h2>
+        <button id="btn" type="button">reset password</button>
+    <!-- </div> -->
+
+</body>
+<script>
+    document.getElementById("btn").addEventListener("click",async(e)=>{
+        const url=new URLSearchParams(window.location.search);
+        const token=url.get("token");
+       const userId=url.get("userId");
+
+        try {
+            const response=await fetch(`http://localhost:8080/auth/verifyToken?token=${token}&userId=${userId}`)
+            const data=await response.json();
+            
+            if(!response.ok){
+             document.getElementById('msg').innerHTML=data    
+            }
+            window.location.href=`/reset?userId=${userId}`
+            
+        } catch (error) {
+            console.log(error);
+            
+        }
+    })
+</script>
+</html>

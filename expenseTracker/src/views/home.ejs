@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>home page</title>
+    <style>
+        fieldset{
+            width: 80%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        input,select{
+            width: 100%;
+        }
+        .form-group{
+            margin-top: 10px;
+            margin-bottom: 10px;
+        }
+        .btn{
+            float: right;
+        }
+        
+    </style>
+</head>
+<body>
+    <h1>expence traker</h1>
+    <div class="container">
+        <fieldset>
+            <legend>Expense</legend>
+
+            <form id="myForm" >   
+                <div class="form-group">
+                     <label for="amount">Amount:</label>
+                  <input type="text" name="amount" id="amount">
+                </div>
+
+                <div class="form-group">
+                     <label for="title">Title:</label>
+                <input type="text" name="title" id="title">
+                </div>
+
+                <div class="form-group">
+                     <label for="category">category:</label>
+                     <select name="category" id="category">
+                        <option value="#">select category</option>
+                        <option value="food">food</option>
+                        <option value="travel">travel</option>
+                        <option value="bill">bill</option>
+                        <option value="shopping">shopping</option>
+                        <option value="helth">helth</option>
+                        <option value="other">other</option>
+                     </select>
+
+                </div>
+
+                 <div class="form-group">
+                     <label for="paymentMethod">payment method:</label>
+                     <select name="paymentMethod" id="paymentMethod">
+                        <option value="#">select paymentMethod</option>
+                        <option value="UPI">UPI</option>
+                        <option value="cash">cash</option>
+                        <option value="card">card</option>
+                        <option value="Gpay">Gpay</option>
+                        <option value="PhonePay">PhonePay</option>
+                        <option value="paytm">paytm</option>
+                        <option value="other">other</option>
+                     </select>
+
+                </div>
+
+                <div class="form-group">
+                    <label for="date">Date:</label>
+                    <input type="date" name="date" id="date">
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Discription:</label>
+                    <input type="text" name="description" id="description">
+                </div>
+               
+                <div class="btn">
+
+                    <input style="width: 100px;"  type="reset">
+                    <input style="width: 100px;" type="submit" value="Save Expense">
+                </div>
+
+            </form>
+        </fieldset>
+    </div>
+    <script>
+        const form=document.getElementById("myForm");
+        form.addEventListener('submit',async(e)=>{
+            e.preventDefault();
+            const formData=new URLSearchParams(new FormData(form))
+            console.log(formData);
+            
+            const response=await fetch(`http://localhost:8080/user/addExpense`,{
+                method:"post",
+                body:formData
+            });
+            if(!response.ok){
+                throw new Error("some thing went wrong!!")
+                return;
+            }
+            window.location.href='/view'
+        })
+    </script>
+</body>
+</html>

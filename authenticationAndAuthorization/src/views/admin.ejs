@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="wi
+    dth=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <style>
+        body {
+        font-family: Arial, sans-serif;
+        background: #f8f9fa;
+        margin: 0;
+        /* padding: 20px; */
+    }
+        .container
+        {
+        max-width: 700px;
+        margin: auto;
+        background: #fff;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+       .form-group  input{
+            width: 100%;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+        .form-group{
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+        #btn input{
+            margin-left: 10px;
+        }
+        .captcha {
+            margin-left: 0px;
+            left: 0;
+        }
+        p{
+            color: red;
+        }
+        table{
+            text-align: center;
+            width: 100%;
+        }
+       a{
+        text-decoration: none;
+        color: black;
+       }
+       td{
+        height: 50px;
+        border-radius: 10px;
+       }
+    </style>
+</head>
+<body>  
+    <h1 style="text-align: center;">Login</h1>
+    <div class="container">
+        <h3 style="color: red;" id="msg"></h3>
+        <table>
+            <tr>
+                <td id="user" ><a href="/login"><strong>USER</strong></a></td>
+                <td id="admin" style="background-color: rgb(65, 156, 218);"><a href="/admin/login"><strong>ADMIN</strong></a></td>
+            </tr>
+        </table>
+        <!-- <fieldset> -->
+            <!-- <legend>Registration</legend> -->
+            <form id="myForm">
+                <!-- <div class="form-group">
+                    <label for="userName">Name:</label>
+                    <input type="text" name="userName" id="userName">
+                </div> -->
+                    <div class="form-group">
+                    <label for="userEmail">Email:</label>
+                    <input type="text" name="userEmail" id="userEmail">
+                    <p id="eEmail"></p>
+                </div>
+                    <div class="form-group">
+                    <label for="userPassword">Password:</label>
+                    <input type="password" name="userPassword" id="userPassword">
+                   
+                </div>
+                <input type="hidden" name="userRole" value="ADMIN" id="">
+                
+                <div class="captcha">
+                    <img id="captcha" src="/auth/captcha" alt="no image found">
+                    <span style="cursor: pointer;"  id="changeCaptcha"><img style="width: 30px; height: 30px;" src="https://img.icons8.com/?size=100&id=59872&format=png&color=000000" alt=""></span>
+                    <input type="text" id="userCaptcha" name="userCaptcha" placeholder="enter capcha ">
+                    <p id="eCaptcha"></p>
+                </div>
+                <div id="btn">
+                     <input   type="checkbox" name="rememberMe" id="rememberMe" value="true"><label for="rememberMe">Remember Me?</label>
+                    <a style="float: right;" href="" id="forgot">forgot password</a>
+                </div>
+                 
+                <input type="submit"
+                style="width: 100px;
+                margin-left: 280px;
+                cursor: pointer;
+                height: 30px;
+                "
+                value="Login">
+                
+            </form>
+        <!-- </fieldset> -->
+         
+    </div>
+    <script>
+     
+
+        function error(){
+            let valid=true;
+             const captcha=document.getElementById('userCaptcha').value.trim();
+             if(!captcha){
+                document.getElementById('eCaptcha').innerHTML='please enter captcha'
+                valid =false;
+             }
+            return valid;
+        }
+        
+        localStorage.removeItem("token")
+       
+             function capcha(){
+                // const oprator=['+','*']
+                const num1=Math.floor(Math.random()*10)+1;
+                const num2=Math.floor(Math.random()*10)+1;
+                  const result=   prompt(`please fill the captch :  ${num1}+${num2}`,)
+                
+                  return result==num1+num2
+                }
+        const form =document.getElementById('myForm');
+        form.addEventListener("submit",async(e)=>{
+            e.preventDefault();
+            if(!error()){
+                return false;
+            }
+            if(!capcha()){
+                alert("invalid captch...")
+                return;
+            }
+            const formData=new URLSearchParams(new FormData(form))
+            console.log(formData);
+
+            try {
+                const response=await fetch("http://localhost:8080/auth/ckeckLogin",{
+                    method:'post',
+                    body:formData
+                })
+                
+               const result=await response.json();
+                 console.log(result);
+                if(!response.ok){
+                    document.getElementById('msg').innerHTML=result
+                    return;
+                }
+               if(result){
+                 localStorage.setItem("token",result);
+                 window.location.href='/home'
+               }else{
+                document.getElementById("msg").innerHTML='user name or password invalid'
+               }
+               
+                
+
+                
+            } catch (error) {
+                console.log("some thing worng!!",error);
+                
+            }
+            
+        })
+        document.getElementById('forgot').addEventListener('click',async(e)=>{
+            e.preventDefault()
+            
+            const email=prompt("please enter register email")
+            try {
+                const response=await fetch(`http://localhost:8080/auth/checkEmail?userEmail=${email}`)
+                if(!response.ok){
+                    document.getElementById('msg').innerHTML='invalid email...'
+                    return;
+                }
+                const data=await response.json();
+                console.log(data);
+                
+            
+                const response1= await fetch("http://localhost:8080/auth/resetPassword",{
+                    method:'post',
+                    body: new URLSearchParams(data[0])
+                 })
+                if(!response1.ok){
+                    throw new Error("some thing went wrong");
+                }
+
+                const databaseTokenAndPassword=await response1.json();
+                console.log(databaseTokenAndPassword);
+                
+                window.location.href=`/verify?token=${databaseTokenAndPassword.token}&userId=${databaseTokenAndPassword.userId}`
+                
+            } catch (error) {
+                throw new Error("email found error");
+                
+            }
+            
+            
+            
+        })
+
+        document.getElementById("changeCaptcha").addEventListener('click',(e)=>{
+            document.getElementById('captcha').src=''
+            document.getElementById('captcha').src=`/auth/captcha?${new Date()}`
+            
+            
+        })
+        
+    </script>
+</body>
+</html>

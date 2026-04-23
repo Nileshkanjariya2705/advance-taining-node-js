@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>reset</title>
+    <style>
+        p{
+            color: red;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>set your password</h1>
+        <form id="myForm">
+            <input hidden type="text" name="userId" id="id">
+        <label for="resetPassword">Password</label>
+        <input type="password" name="resetPassword" id="resetPassword"> 
+        <p id="msg"></p>
+        <input type="submit" >
+        </form>
+    </div>
+
+    <script>
+        const url=new URLSearchParams(window.location.search)
+        const userId=url.get("userId");
+        document.getElementById('id').value=userId;
+        function error(){
+         let valid =true;
+                const strongPasswordRegex = /^(?=.*[A-Z])(?=.*@).{6,}$/;
+
+           const password=     document.getElementById('resetPassword').value.trim();
+           if(!password){
+            document.getElementById('msg').innerHTML='password is require'
+            valid=false;
+           }else if(!strongPasswordRegex.test(password)){
+            document.getElementById('msg').innerHTML='please choose strong passwrd'
+            valid=false
+           }
+          return valid      
+        }
+
+
+        const form=document.getElementById('myForm');
+        form.addEventListener('submit',async(e)=>{
+            e.preventDefault();
+            if(!error()){
+                return false;
+            }
+            const formData=new URLSearchParams(new FormData(form))
+            console.log(formData);
+            
+
+            try {
+                const res=await fetch("http://localhost:8080/auth/setPassword",{
+                    method:'post',
+                    body:formData
+                })
+              
+                const data=await res.json();
+                  if(!res.ok){
+                    throw new Error(data)
+                }
+
+                console.log(data);
+                window.location.href='/login'
+                
+            } catch (error) {
+                console.log(error);
+                
+            }
+        })
+    </script>
+</body>
+</html>

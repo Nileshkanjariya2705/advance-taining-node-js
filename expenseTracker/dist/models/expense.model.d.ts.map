@@ -1,0 +1,1 @@
+{"version":3,"file":"expense.model.d.ts","sourceRoot":"","sources":["../../src/models/expense.model.ts"],"names":[],"mappings":"AAAA,MAAM,WAAW,QAAQ;IACrB,MAAM,EAAC,MAAM,CAAC;IACd,KAAK,EAAC,MAAM,CAAC;IACb,QAAQ,EAAC,MAAM,CAAC;IAChB,aAAa,EAAC,MAAM,CAAC;IACrB,IAAI,EAAC,MAAM,CAAC;IACZ,WAAW,EAAC,MAAM,CAAA;CACrB"}

@@ -1,0 +1,21 @@
+import { IActivity, IUser } from "../models/user.model";
+export declare const saveUser: (user: IUser) => Promise<boolean>;
+export declare const editUser: (user: IUser, userId: number) => Promise<boolean>;
+export declare const deleteUser: (userId: number) => Promise<boolean>;
+export declare const getUser: (userId: number) => Promise<IUser>;
+export declare const getAllUser: () => Promise<IUser[]>;
+export declare const exist: (userEmail: string) => Promise<IUser[]>;
+export declare const addActivity: (userId: number, date: any) => Promise<boolean>;
+export declare const getAllActivity: () => Promise<IActivity[]>;
+export declare const setResetToken: (userId: number, token: string) => Promise<boolean>;
+export declare const getToken: (userId: number) => Promise<string>;
+export declare const setPassword: (userId: number, password: string) => Promise<void>;
+export declare const setRefreshTokne: (token: string, userEmail: string) => Promise<void>;
+export declare const addFailAttempt: (userId: number) => Promise<any>;
+export declare const lockUser: (userId: number, date: any) => Promise<any>;
+export declare const unlockUser: (userId: number) => Promise<any>;
+export declare const resertFailAttempt: (userId: number) => Promise<any>;
+export declare const setOnline: (usreId: number) => Promise<any>;
+export declare const setOffline: (usreId: number) => Promise<any>;
+export declare const logOutTime: (time: any, userId: number) => Promise<import("mysql2").QueryResult>;
+//# sourceMappingURL=user.service.d.ts.map

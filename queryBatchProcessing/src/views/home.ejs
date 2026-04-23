@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>home</title>
+    <style>
+        table{
+            width: 100%;
+        }
+        #container{
+            /* display: none; */
+        }
+
+        /* HTML: <div class="loader"></div> */
+        #loader {
+            margin-left: 600px;
+            margin-top: 200px;
+        display: none;
+        width: fit-content;
+        font-weight: bold;
+        font-family: sans-serif;
+        font-size: 30px;
+        padding-bottom: 8px;
+        background: linear-gradient(currentColor 0 0) 0 100%/0% 3px no-repeat;
+        animation: l2 2s linear infinite;
+        }
+        #loader:before {
+        content:"Loading..."
+        }
+        @keyframes l2 {to{background-size: 100% 3px}}
+            </style>
+</head>
+<body>
+
+    <div id="loader"></div>
+    <!-- <h1>home</h1> -->
+    
+
+    </div>
+
+    <div id="container">
+         
+    <button  id="btn">genrate user</button>
+     <div id="btn2"></div>
+        <table>
+            <!-- <thead>
+                <th>Id</th>
+                <th>Name</th>
+                <th>email</th>
+            </thead> -->
+            <tbody id="tbody">
+
+            </tbody>
+        </table>
+    </div>
+</body>
+  <script>
+    document.getElementById('btn').addEventListener('click',async()=>{
+        document.getElementById('btn').style.display='none'
+        document.getElementById('loader').style.display='block'
+        try {
+            const response=await fetch("http://localhost:8080/user/createUsers");
+            const data=await response.json();
+            console.log(data);
+            const tbody=document.getElementById('tbody');
+            data.forEach(ele=>{
+                const tr=document.createElement("tr");
+                tr.innerHTML=`
+                <td>${ele.userId}</td>
+                <td>${ele.username}</td>
+                <td>${ele.email}</td>
+                `
+                tbody.appendChild(tr)
+            })
+                   document.getElementById('loader').style.display='none'
+
+            const btn2=document.getElementById('btn2')
+            const btn=document.createElement('button')
+            btn.innerHTML='inset all'
+            btn.setAttribute("onclick",'insert()')
+            btn2.appendChild(btn)
+
+            
+        } catch (error) {
+            console.log(error);
+            
+        }
+    })
+
+    async function insert(){
+         document.getElementById('loader').style.display='block'
+        document.getElementById("container").style.display='none'
+
+        const response=await fetch("http://localhost:8080/user/addUser",{
+            method:'post'
+        })
+        const data=response.json();
+        document.getElementById("container").style.display='block'
+
+        document.getElementById("container").innerHTML='<h1 style="color:green">data inserted  successfully</h1>'
+         document.getElementById('loader').style.display='none'
+    }
+  </script>
+</html>

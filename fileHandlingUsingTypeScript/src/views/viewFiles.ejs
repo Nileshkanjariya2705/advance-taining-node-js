@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>view file data</title>
+</head>
+<body>
+    <a href="/userForm">upload file</a>
+    <div class="container">
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>fileName</th>
+                <th>filePath</th>
+                <th>timestamp</th>
+                <th>action</th>
+            </tr>
+
+            <% for(let i=0; i<fileDataArray.length-1; i++){ %>
+                <% const data=fileDataArray[i].split(",")%>
+                <%if(data[0]){%>
+                
+                <tr>
+                    <td><%=i+1%></td>
+                    <td><%=data[0]%></td>
+                    <td><%=data[1]%></td>
+                    <td><%=data[2]%><%=data[3]%></td>
+                    <td>
+                        <input type="button" onclick="window.location.href='/deleteFile?id=<%=i%>'" value="delete">
+                        <input type="button" onclick="window.location.href='/updateData?name=<%=data[0]%>&id=<%=i%>'"  value="update">
+                    </td>
+                </tr>
+                <%}%>
+                <% } %>
+        </table>
+    </div>
+</body>
+</html>

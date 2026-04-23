@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="wi
+    dth=device-width, initial-scale=1.0">
+    <title>registration</title>
+    <style>
+        body {
+        font-family: Arial, sans-serif;
+        background: #f8f9fa;
+        margin: 0;
+        padding: 20px;
+    }
+        .container
+        {
+        max-width: 700px;
+        margin: auto;
+        background: #fff;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        input{
+            width: 100%;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+        .form-group{
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+        p{
+            color: red
+        }
+       
+    </style>
+</head>
+<body>  
+    <h1 style="text-align: center;">Registration</h1>
+    <div class="container">
+        <!-- <fieldset> -->
+            <!-- <legend>Registration</legend> -->
+            <form  id="myForm">
+                <div class="form-group">
+                    <label for="userName">Name:</label>
+                    <input type="text" name="userName" id="userName">
+                    <p id="eUserName"></p>
+                </div>
+                    <div class="form-group">
+                    <label for="userEmail">Email:</label>
+                    <input type="text" onblur="isEmailExist(this.value)" name="userEmail" id="userEmail">
+                    <p id="eEmail"></p>
+                </div>
+                    <div class="form-group">
+                    <label for="userPassword">Password:</label>
+                    <input type="password" name="userPassword" id="userPassword">
+                    <p id="ePassword"></p>
+                </div>
+                   <div class="form-group">
+                    <label for="confirmPassword">Confirm Password:</label>
+                    <input type="password" name="confirmPassword" id="confirmPassword">
+                    <p id="eConfirmPassword"></p>
+                </div>
+
+               
+                <!-- <div class="form-group">
+                    <label for="remember">remember me:</label>
+                    <input style="left: 0;" type="checkbox" name="remember" id="remember">
+                </div> -->
+                <input type="submit"
+                style="width: 100px;
+                margin-left: 280px;
+                cursor: pointer;
+                height: 30px;
+                "
+                value="Register">
+            </form>
+        <!-- </fieldset> -->
+         <script>
+
+             function capcha(){
+                // const oprator=['+','*']
+                const num1=Math.floor(Math.random()*10)+1;
+                const num2=Math.floor(Math.random()*10)+1;
+                  const result=   prompt(`please fill the captch :  ${num1}+${num2}`,)
+                
+                  return result==num1+num2
+                }
+            
+            const flag =false;
+            async function isEmailExist(email){
+                document.getElementById('eEmail').innerHTML='';
+                const pattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+                if(!email){
+                    document.getElementById('eEmail').innerHTML='email is require';
+                    return;
+                }else if(!pattern.test(email)){
+                    document.getElementById('eEmail').innerHTML='please enter valid email';
+                    return
+                }
+                try {
+                    console.log("database callll");
+                    
+                    const response=await fetch(`http://localhost:8080/auth/checkEmail?userEmail=${email}`)
+                    const result=await response.json();
+                    console.log(result);
+                    if(result){
+                        document.getElementById('eEmail').innerHTML='this email all ready exist...';
+                        flag=true;
+                    }             
+                } catch (error) {
+                    throw new Error("some thing went wrong");
+                    
+                }
+            }
+
+
+
+
+
+            // validation 
+
+            function error(){
+                    document.getElementById('eUserName').innerHTML=''
+                    document.getElementById('ePassword').innerHTML=''
+                    document.getElementById('eConfirmPassword').innerHTML=''
+
+                 const name = /^[A-Za-z]+(?:[ '-][A-Za-z]+)*$/;
+                const strongPasswordRegex = /^(?=.*[A-Z])(?=.*@).{6,}$/;
+                let valid=true;
+                const userName=document.getElementById("userName").value.trim();
+                const userPassword=document.getElementById("userPassword").value.trim();
+                const confirmPassword=document.getElementById("confirmPassword").value.trim();
+                const userEmail=document.getElementById("userEmail").value.trim();
+                
+
+                if(!userName){
+                    document.getElementById('eUserName').innerHTML='user name is require'
+                    valid=false;
+                }else  if(!name.test(userName)){
+                    document.getElementById('eUserName').innerHTML='please enter valid user name'
+                    valid=false;
+                }
+                if(!userPassword){
+                    document.getElementById('ePassword').innerHTML='password is require'
+                    valid=false;
+
+                }else if(!strongPasswordRegex.test(userPassword)){
+                    document.getElementById('ePassword').innerHTML='please choose strong password'
+                    valid=false;
+
+                }
+                if(!userEmail){
+                    document.getElementById('eEmail').innerHTML='email  is require'
+                    valid =false;
+                }
+
+
+                if(userPassword!=confirmPassword){
+                    console.log('true');
+                    
+                    document.getElementById('eConfirmPassword').innerHTML='password not match'
+                    valid=false;
+                }
+                return valid;
+            }
+
+            const form=document.getElementById("myForm");
+            form.addEventListener('submit',async(e)=>{
+                e.preventDefault();
+
+                if(!error()){
+                    return false;
+                }
+                if(!capcha()){
+                    alert("invalid cpatch")
+                    return
+                }
+
+            const formData=new URLSearchParams(new FormData(form))
+            console.log(formData);
+            try {
+                 const res=await fetch("http://localhost:8080/auth/addUser",{
+                method:'post',
+                body:formData
+            })
+            if(!res.ok){
+                throw new Error("some thing went wrong");
+            }
+
+            window.location.href='/login'
+            } catch (error) {
+                console.log("some thing went wrong");
+                
+            }
+
+           
+            
+
+            })
+         </script>
+    </div>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edite expense</title>
+    <style>
+        fieldset{
+            width: 80%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        input,select{
+            width: 100%;
+        }
+        .form-group{
+            margin-top: 10px;
+            margin-bottom: 10px;
+        }
+        .btn{
+            float: right;
+        }
+        
+    </style>
+</head>
+<body>
+    <h1>Edit traker</h1>
+    <h2 style="color: green;" id="msg"></h2>
+    <div class="container">
+        <fieldset>
+            <legend>Expense</legend>
+
+            <form id="myForm" >   
+                <div class="form-group">
+                     <label for="amount">Amount:</label>
+                  <input type="text" name="amount" id="amount">
+                </div>
+
+                <div class="form-group">
+                     <label for="title">Title:</label>
+                <input type="text" name="title" id="title">
+                </div>
+
+                <div class="form-group">
+                     <label for="category">category:</label>
+                     <select name="category" id="category">
+                        <option value="#">select category</option>
+                        <option value="food">food</option>
+                        <option value="travel">travel</option>
+                        <option value="bill">bill</option>
+                        <option value="shopping">shopping</option>
+                        <option value="helth">helth</option>
+                        <option value="other">other</option>
+                     </select>
+
+                </div>
+
+                 <div class="form-group">
+                     <label for="paymentMethod">payment method:</label>
+                     <select name="paymentMethod" id="paymentMethod">
+                        <option value="#">select paymentMethod</option>
+                        <option value="UPI">UPI</option>
+                        <option value="cash">cash</option>
+                        <option value="card">card</option>
+                        <option value="Gpay">Gpay</option>
+                        <option value="PhonePay">PhonePay</option>
+                        <option value="paytm">paytm</option>
+                        <option value="other">other</option>
+                     </select>
+
+                </div>
+
+                <div class="form-group">
+                    <label for="date">Date:</label>
+                    <input type="date" name="date" id="date">
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Discription:</label>
+                    <input type="text" name="description" id="description">
+                </div>
+               
+                <div class="btn">
+
+                    <input style="width: 100px;"  type="reset">
+                    <input style="width: 100px;" type="submit" value="Save Expense">
+                </div>
+
+            </form>
+        </fieldset>
+    </div>
+    <script>
+        const url=new URLSearchParams(window.location.search)
+        const expneseId=url.get('id')
+        console.log(expneseId);
+        
+        async function getExense() {
+            try {
+                const res=await fetch(`http://localhost:8080/user/getExpense/${expneseId}`)
+                if(!res.ok){
+                    throw new Error("some thing went wrong!!")
+                }
+                const data=await res.json();
+                const expense=data.expense[0]
+                    
+                document.getElementById('amount').value=expense.expenseAmount
+                document.getElementById('title').value=expense.expenseTitle
+                document.getElementById('description').value=expense.expenseDescription
+
+                const options=document.getElementById('category').options;
+                for(let i=0; i<options.length; i++){
+                    if(options[i].value==expense.expenseCategory){
+                        options[i].setAttribute("selected",'')
+                    }
+                    
+                }
+
+                const options1=document.getElementById('paymentMethod').options;
+                for(let i=0; i<options1.length; i++){
+                    if(options1[i].value==expense.expensePaymentMethod){
+                        options1[i].setAttribute("selected",'')
+                    }
+                    
+                }
+
+                document.getElementById("date").value=new Date(expense.expenseDate).toISOString().split('T')[0]
+            } catch (error) {
+                console.log("can not found expense!!");
+                
+            }
+        }   
+        getExense();
+        const form=document.getElementById("myForm");
+        form.addEventListener('submit',async(e)=>{
+            e.preventDefault();
+            const formData=new URLSearchParams(new FormData(form))
+            console.log(formData);
+            
+            const response=await fetch(`http://localhost:8080/user/updateExpense/${expneseId}`,{
+                method:"put",
+                body:formData
+            });
+            if(!response.ok){
+                throw new Error("some thing went wrong!!")
+                return;
+            }
+            const data=await response.json();
+            
+            document.getElementById('msg').innerHTML=`${data.msg}`
+            setTimeout(() => {
+                window.location.href='/view'
+            }, 1000);
+        })
+    </script>
+</body>
+</html>

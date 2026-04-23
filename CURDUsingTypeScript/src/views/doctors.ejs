@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>doctors</title>
+    <style>
+        .container{
+            width: 90%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        table,td,th{
+            text-align: center;
+            border: 1px solid black;
+            border-collapse: collapse;
+        }
+        img{
+            width: 50px;
+            height: 50px;
+        }
+        
+    </style>
+</head>
+<body>
+    <h1 style="text-align: center;">show all doctors</h1>
+
+    <div class="container">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>profilePIC</th>
+                    <th>Email</th>
+                    <th>phoneNumber</th>
+                    <th>password</th>
+                    <th>gender</th>
+                    <th>specialization</th>
+                    <th>dob</th>
+                    <th>Experience</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+           </tbody>
+        </table>
+    </div>
+    <script>
+        async function getDoctor(){
+            try {
+                const response=await fetch("http://localhost:8080/doctor/getAllDoctor");
+                if(!response.ok){
+                    throw new Error()
+                }
+                const doctor=await response.json();
+                const tbody=document.getElementById('tableBody');
+                console.log(doctor[0]);
+                
+                doctor[0].forEach(ele=>{
+                    const row=document.createElement('tr');
+
+                    row.innerHTML=`
+                    <td>${ele.doctorId}</td>
+                    <td>${ele.doctorName}</td>
+                    <td>
+                     <img src="../../../${ele.doctorProfilePic}" alt="photo not found">
+                        </td>
+                    <td>${ele.doctorEmail}</td>
+                    <td>${ele.doctorPhoneNumber}</td>
+                    <td>${ele.doctorPassword}</td>
+                    <td>${ele.doctorGender}</td>
+                    <td>${ele.doctorSpecialization}</td>
+                    <td>${ele.doctorBirthDate}</td>
+                    <td>${ele.doctorExperince}</td>
+                    <td>
+                        <input type="button" onclick="window.location.href='/view/editDoctorForm?doctorId=${ele.doctorId}'" value="Edit">
+                        <input onclick="deleteDoctor(${ele.doctorId})" type="button" value="delete">
+                        </td>
+                    `
+
+                    tbody.appendChild(row)
+                })
+                
+            } catch (error) {
+                console.log("some thing went wong!!!");
+                
+            }
+        }
+        getDoctor()
+
+
+        async function deleteDoctor(doctorId){
+            
+            try {
+                const response=await fetch(`/doctor/delete/${doctorId}`)
+                if(!response.ok){
+                    throw new Error("some thing went wrong!!")
+                }
+
+                window.location.href="/view/doctors"
+            } catch (error) {
+                console.log("somthing went wrogn to delete doctor...");
+                
+            }
+        }
+    </script>
+</body>
+</html>

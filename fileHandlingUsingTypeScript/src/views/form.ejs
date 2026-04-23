@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <div class="continer">
+        <form action="/postFormData" method="post" enctype="multipart/form-data">
+            <label for="number">number:</label>
+            <input type="text" name="number" id="number"><br>
+            <label for="boolean">boolean:</label>
+            <input type="radio" name="boolean" id="boolean"><br>
+            <label for="fileName">FIleName:</label>
+            <input type="text" name="fileName" id="fileName"><br>
+            
+            <label for="file">select File</label>
+            <input type="file" name="file" id="file"><br>
+
+            <label for="array">array:</label>
+            <select name="array" id="array" multiple size="3">
+                <option value="ahemedabad">ahemedabad</option>
+                <option value="ahemedabad">ahemedabad</option>
+                <option value="ahemedabad">ahemedabad</option>
+                <option value="ahemedabad">ahemedabad</option>
+                <option value="ahemedabad">ahemedabad</option>
+            </select><br>
+
+            <input type="submit">
+            <input type="reset">
+
+        </form>
+    </div>
+</body>
+</html>

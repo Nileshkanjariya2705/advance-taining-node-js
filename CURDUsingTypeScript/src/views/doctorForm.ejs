@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Form</title>
+    <style>
+        .container{
+            width: 80%;
+            margin-left: auto;
+            margin-right: auto;
+            
+            /* display: flex;
+            justify-content: center;
+            align-items: center; */
+        }
+        .form-group{
+            margin-bottom: 10px;
+            margin-top: 10px;
+        }
+        input{
+            width: 100%;
+        }
+    </style>
+</head>
+
+<body>
+    <h1 style="text-align: center;">Doctor registration Form</h1>
+    <div class="container">
+        <form id="myForm" enctype="multipart/form-data">
+        <fieldset>
+            <legend>Doctor Registration Form</legend>
+
+             <div class="form-group">
+            <label for="doctorPIC">Profile Image:</label>
+            <input type="file" id="doctorPIC" name="doctorPIC">
+        </div>
+        <div  id="preview"  class="form-group">
+            <img id="image" width="100px"  height="100px" src="" alt="">
+        </div>
+doctorDOB
+        <div class="form-group">
+            <label for="doctorName">Doctor Name:</label>
+            <input type="text" id="doctorName" name="doctorName">
+        </div>
+
+        <div class="form-group">
+            <label for="doctorEmail">Doctor email:</label>
+            <input type="text" id="doctorEmail" name="doctorEmail">
+        </div>
+
+        <div class="form-group">
+            <label for="doctorPhoneNumber">Doctor phone number:</label>
+            <input type="text" id="doctorPhoneNumber" name="doctorPhoneNumber">
+        </div>
+
+        <div class="form-group">
+            <label for="doctroPassword">Doctor password:</label>
+            <input type="password" id="doctorPassword" name="doctorPassword">
+        </div>
+
+        <div class="form-group">
+            <label for="doctorGender">Doctor gender:</label>
+            <select name="doctorGender" id="doctorGender">
+                <option value="male">male</option>
+                <option value="female">female</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="doctorSpecialization">Doctor specialization:</label>
+            <input type="text" id="specialization" name="specialization">
+        </div>
+
+        <div class="form-group">
+            <label for="doctorDOB">Doctor DOB:</label>
+            <input type="date" id="doctorDOB" name="doctorDOB">
+        </div>
+
+        <div class="form-group">
+            <label for="doctorExperience">Doctor Experience:</label>
+            <input type="text" id="doctorExperience" name="doctorExperience">
+        </div>
+
+        <div class="form-group" style="float: right;">
+            <input style="width: 100px; height: 1oopx;" type="reset">
+            <input style="width: 100px; height: 1oopx;" type="submit">
+        </div>
+        </fieldset>
+        </form>
+    </div>
+    <script>
+        const fileInput=document.getElementById('doctorPIC');
+        const filePreview=document.getElementById('preview');
+        fileInput.value=''
+        filePreview.style.display='none'
+       fileInput.addEventListener('change',(e)=>{
+            const file=e.target.files[0];
+
+            if(file){
+                if(file.type.startsWith('image/')){
+                    const reader=new FileReader();
+                    reader.onload= function(e){
+                        filePreview.style.display='block'
+                        
+                        document.getElementById('image').src=e.target.result
+                    }
+                    
+                    reader.readAsDataURL(file)
+
+                }else{
+                        filePreview.style.display='none'
+
+                    alert("please select image...")
+                    fileInput.value='';
+                }
+            }
+       })
+
+
+       const form=document.getElementById('myForm');
+
+       form.addEventListener('submit',async(e)=>{
+        e.preventDefault();
+        const formData=new FormData(form);
+        console.log(formData);
+        
+        const response=await fetch("http://localhost:8080/doctor/addDoctor",{
+            method:'post',
+            body:formData
+        })
+
+        if(!response.ok){
+            throw new Error("some thing went wrong!!!")
+        }
+
+        window.location.href='/view/doctors'
+
+       })
+    </script>
+</body>
+
+</html>

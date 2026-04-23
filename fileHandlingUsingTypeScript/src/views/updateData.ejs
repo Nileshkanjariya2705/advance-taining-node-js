@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Update form data</title>
+</head>
+<body>
+     <div class="continer">
+        <form action="/updateFile/<%=id%>" method="post" enctype="multipart/form-data">
+            <label for="fileName">FIleName:</label>
+            <input type="text" value="<%=fileName%>" name="fileName" id="fileName"><br>
+            
+            <label for="file">select File</label>
+            <input type="file" name="file" id="file"><br>
+
+            <input type="submit">
+            <input type="reset">
+
+        </form>
+</body>
+</html>
